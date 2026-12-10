@@ -20,7 +20,7 @@
 
 <a href="README_CN.md">中文</a> | English
 
-**[📖 Overview](#-overview) | [🎯 Key Highlights](#-key-highlights) | [🎬 Use Cases](#-use-case-demonstrations) | [📊 Benchmark](#-benchmark-performance) | [🔧 Skills](#-skills) | [🤖 Models](#-models) | [⚡ Inference SDK](#-inference-sdk) | [⚗️ Approach](#-approach) | [🌟 Technical Advantages](#-technical-advantages) | [🔗 Applications](#-applications) | [📄 Citation](#-technical-papers--citation) | [❓ FAQ](#-faq)**
+**[⚡ Quick Start](docs/quick-start.md) | [📖 Overview](#-overview) | [🎯 Key Highlights](#-key-highlights) | [🎬 Use Cases](#-use-case-demonstrations) | [📊 Benchmark](#-benchmark-performance) | [🔧 Skills](#-skills) | [🤖 Models](#-models) | [⚡ Inference SDK](#-inference-sdk) | [📐 Architecture](docs/architecture.md) | [⚗️ Approach](docs/training-methodology.md) | [🌟 Technical Advantages](#-technical-advantages) | [🔗 Applications](#-applications) | [📄 Citation](#-technical-papers--citation) | [❓ FAQ](#-faq) | [🗺️ Changelog](CHANGELOG.md)**
 
 </div>
 
@@ -67,6 +67,22 @@ Mano-P builds upon the complete technical framework of the Mano project (see [Ma
 - **Autonomous Long-Task Execution**: Supports **complex business processes** with end-to-end automation without internet connectivity
 - **Edge-Native INT8 Acceleration**: Companion [Cider](#-inference-sdk) SDK adds the W8A8 / W4A8 activation-quantization primitives MLX lacks natively, delivering **1.4x–2.2x prefill speedup** over MLX W4A16 on Apple M5 Pro — works with any MLX model, not just Mano-P
 - **Autonomous Software Construction**: [Mano-AFK](#-applications) drives a full PRD → code → deploy → test → fix loop using Mano-P as its local vision model for real-browser E2E testing — from a single natural-language prompt to a deployed, tested application, no human in the loop
+
+---
+
+## 🚀 快速上手（Quick Start）
+
+想要 5 分钟内跑通第一个 GUI 自动化任务？三条路径任选：
+
+| 目标 | 命令 / 方式 |
+| --- | --- |
+| 给 AI Agent 加 GUI 能力 | `clawhub install mano-cua` → 在 Claude Code 里直接说"打开微信..." |
+| 命令行手动执行任务 | `brew tap Mininglamp-AI/tap && brew install mano-cua` → `mano-cua run "打开备忘录写 hello world"` |
+| Mac 本地跑小模型（完全离线） | 加 `--local` 标志 → `mano-cua install-sdk && mano-cua install-model` |
+
+👉 **完整指南见 [docs/quick-start.md](docs/quick-start.md)**
+
+想要深入理解架构和训练方法论？👉 **[docs/architecture.md](docs/architecture.md)** · **[docs/training-methodology.md](docs/training-methodology.md)**
 
 ---
 
@@ -1443,13 +1459,28 @@ _Qwen3-VL-4B_
 
 ## ⚗️ Approach
 
-> If you are a researcher or wish to train customized GUI Agent models based on your own data, we plan to open-source the complete Mano-Action training methodology and related tools.
+> 👉 **完整训练方法论见 [docs/training-methodology.md](docs/training-methodology.md)**，下面是简要概览。
 >
-> **Release Soon**
+> 如果你是研究者或希望基于自有数据训练定制化 GUI Agent 模型，请仔细阅读该文档——我们即将完整开源 Mano-Action 的训练框架、GSPruning 剪枝实现和闭环数据流通系统。
 
 ### Mano-Action Training Methodology
 
 Mano-Action is a bidirectional self-reinforcement training framework specifically designed for GUI Grounding. Unlike traditional unidirectional prediction methods, Mano-Action achieves more robust interface understanding through Text↔Action cycle consistency learning, enabling the model to master both "locating elements from descriptions" and "describing given elements" simultaneously.
+
+#### Three-Stage Progressive Training Overview
+
+```
+Stage I: SFT（监督微调）
+  └─ GUI Grounding 数据 + BUA/CUA 轨迹 → 学会正确模仿
+      │
+      ▼
+Stage II: Offline RL（离线强化学习）
+  └─ Mano-Action 双向 Reward Model → 学会多步决策
+      │
+      ▼
+Stage III: Online RL（在线强化学习）
+  └─ 真实 GUI 环境 + Think-Act-Verify 循环 → 学会自主规划和持续进化
+```
 
 #### Core Features
 
@@ -1458,12 +1489,14 @@ Mano-Action is a bidirectional self-reinforcement training framework specificall
 - **Closed-Loop Data Generation**: Automatically generate high-quality training data for continuous model improvement
 - **Edge Optimization Adaptation**: Includes quantization, pruning, and other edge deployment optimization techniques
 
-#### Use Cases
+#### Learn More
 
-- 🎓 **Academic Research**: Explore new approaches to GUI understanding and multimodal interaction
-- 🏢 **Enterprise Customization**: Train specialized models based on internal enterprise systems
-- 🌐 **Domain Adaptation**: Fine-tune models for specific domains (healthcare, finance, etc.)
-- 🔬 **Algorithm Innovation**: Develop new training techniques building on Mano-Action
+| 资源 | 链接 |
+| --- | --- |
+| Mano-Action 完整训练方法论 | [docs/training-methodology.md](docs/training-methodology.md) |
+| 三阶段 Benchmark 对比数据 | README 「📊 Benchmark → Video-SME-2」章节 |
+| Mano 技术报告（arXiv） | [arXiv:2509.17336](https://arxiv.org/abs/2509.17336) |
+| 学术合作联系 | **model@mininglamp.com** |
 
 ---
 
@@ -1657,6 +1690,116 @@ See [ClawHub - Mano-CUA](https://clawhub.ai/hanningwang/mano-cua)
 
 </details>
 
+<details open>
+<summary><b>💡 Mano-P 和 OpenClaw / Manus / 传统 RPA 的核心区别是什么？</b></summary>
+<br>
+
+| 维度 | Mano-P | OpenClaw | Manus | 传统 RPA |
+| --- | --- | --- | --- | --- |
+| 模型 | ✅ 内置小模型 | ⚠️ 用户配 | ⚠️ 云端 | ❌ 无模型 |
+| 控制 | ✅ 纯视觉 | ⚠️ CDP+CLI | ❌ HTML解析 | ❌ 系统API |
+| 范围 | ✅ 桌面/Web/3D | ⚠️ 多应用 | ⚠️ 仅Web | ⚠️ 特定系统 |
+| 离线 | ✅ 完全离线推理 | ⚠️ 需配模型 | ❌ 必须联网 | ✅ 可离线 |
+| 部署 | ✅ 开箱即用 | ⚠️ 需自建 | ⚠️ 需订阅 | ✅ 成熟 |
+
+**一句话总结**：Mano-P 是目前唯一一个 **内置边缘 GUI-VLA 小模型 + 纯视觉控制 + 完全离线** 的开源方案。
+
+</details>
+
+<details open>
+<summary><b>🔜 Mano-P 未来还会开源什么？</b></summary>
+<br>
+
+| 内容 | 计划时间 | 说明 |
+| --- | --- | --- |
+| Mano-Action 训练框架代码 | Q1 2026 | PyTorch 三阶段训练 pipeline |
+| GSPruning 实现 | Q1 2026 | 可插拔到任意 VLM 的剪枝模块 |
+| 训练数据 Schema + 公开样本 | Q1 2026 | GUI Grounding + BUA/CUA 轨迹格式 |
+| 算力棒部署指南 | Q1 2026 | USB 4.0 算力棒 + 任意 Mac |
+| 72B 大模型（算力棒版） | Q2 2026 | 需要算力棒硬件 |
+| Windows / Linux 稳定化 | Q2 2026 | 跨平台适配 |
+
+更多细节见 [CHANGELOG.md](CHANGELOG.md) 的「🗺️ 规划中」章节。
+
+</details>
+
+<details open>
+<summary><b>⚙️ 我能在自己的 Mac 上用 Mano-P 吗？最低配置是什么？</b></summary>
+<br>
+
+**最低要求**（本地推理模式）：
+- Mac mini 或 MacBook
+- Apple M4 芯片（M1/M2/M3 可跑 Cloud 模式）
+- 32GB RAM（16GB 可跑但 W8A8 会触发 swapping）
+
+**替代方案**：
+- 任意 Mac + Mano-P 算力棒（USB 4.0+ 连接，支持 72B 大模型）
+- 不满足硬件要求？用 Cloud 模式，`mano-cua run "任务"` 直接跑，零配置
+
+**验证**：`mano-cua check` 命令会自动检测你的硬件并给出建议。
+
+</details>
+
+<details open>
+<summary><b>🎨 Mano-P 的视觉模型到底看到了什么？它怎么决定下一步动作？</b></summary>
+<br>
+
+Mano-CUA 是一个 **GUI-VLA**（Vision-Language-Action）模型：
+
+```
+  截图 (图像)            {"action":"click", "x":320, "y":180}
++ 任务描述         →     {"action":"type", "text":"Python"}
++ 历史动作               {"action":"scroll", "dir":"down"}
+```
+
+**每一步的内部流程**：
+1. 截图 → 用 GSPruning 剪枝（去掉 GUI 中 87% 的"空气"区域）
+2. 图像 + 任务 + 历史 → 拼成 prompt 喂给 Mano-CUA
+3. 模型输出结构化 JSON（只包含这一步该做什么）
+4. 客户端把 JSON 转成系统级事件（macOS 的 CGEvent）
+5. 截图 → 继续循环，直到任务完成或步数耗尽
+
+**安全机制**：敏感操作（删除、付款、系统设置）会暂停并向用户确认。
+
+</details>
+
+<details open>
+<summary><b>🐛 为什么 Mano-P 小模型有些任务会失败？</b></summary>
+<br>
+
+根据我们对 100 项真实 macOS GUI 任务的分析，4B 本地模型（56% 通过率）和 Cloud 模型（83% 通过率）的差距主要集中在以下几类：
+
+| 任务类型 | 本地通过率 | Cloud 通过率 | 说明 |
+| --- | --- | --- | --- |
+| Fuzzy descriptions（模糊描述） | 30% | 80% | "帮我把那个文件挪一下"——需要深层语义推理 |
+| Cross-app workflows（跨应用） | 20% | 60% | 比如"从浏览器复制到微信" |
+| Deep office-suite（复杂 Office） | 40% | 100% | WPS 表格里做复杂公式 |
+
+这些是我们下一个版本的重点优化方向。如果你遇到了失败的任务，可以在 GitHub Issues 里提交复现代码——我们会用你的数据改进模型。
+
+</details>
+
+<details open>
+<summary><b>🚀 Cider 是什么？为什么需要它？</b></summary>
+<br>
+
+MLX 原生只支持 **weight-only** 量化（W8A16 / W4A16）——权重被量化，但激活值仍用 FP16。**W8A8**（权重 + 激活值都量化）需要一套"在线量化管线"，MLX 没提供。
+
+**Cider 补齐了这条管线**：
+
+```
+激活值 tensor → INT8 量化 → INT8 TensorOps 矩阵乘法 → INT8 反量化 → 下游层
+```
+
+效果（Apple M5 Pro + Qwen3-8B）：
+- Prefill 时间：179.9s（FP16）→ **123.5s（W8A8 Cider）**
+- 内存：18.93GB → **11.32GB**
+- 精度：几乎无损（PPL 从 9.726 → 9.756）
+
+**Cider 是通用 SDK**——任何 MLX 模型都能用，不局限于 Mano-P。详见 [github.com/Mininglamp-AI/cider](https://github.com/Mininglamp-AI/cider)。
+
+</details>
+
 ---
 
 ## 🤝 Contribution Guidelines
@@ -1695,12 +1838,22 @@ This project is licensed under the [Apache License 2.0](LICENSE).
 
 ## 📮 Contact
 
-<!-- Contact information to be added -->
-
 - 📧 Email: model@mininglamp.com
 - 🏠 Website: [https://github.com/Mininglamp-AI/Mano-P](https://github.com/Mininglamp-AI/Mano-P)
-- 💬 Community: (To be added)
+- 💬 Discussions: [GitHub Discussions](https://github.com/Mininglamp-AI/Mano-P/discussions) — 提问、分享案例、交流经验
 - 🐛 GitHub Issues: [https://github.com/Mininglamp-AI/Mano-P/issues](https://github.com/Mininglamp-AI/Mano-P/issues)
+- 🔗 Mininglamp 团队: [github.com/Mininglamp-AI](https://github.com/Mininglamp-AI)
+
+### 子项目链接
+
+| 项目 | 说明 | 链接 |
+| --- | --- | --- |
+| **Mano-P**（本仓库） | 旗舰仓库 · 文档与发布信息 | [Mininglamp-AI/Mano-P](https://github.com/Mininglamp-AI/Mano-P) |
+| **Mano-Skill / Mano-CUA** | 客户端 · CLI 工具 + ClawHub Skill | [Mininglamp-AI/mano-skill](https://github.com/Mininglamp-AI/mano-skill) |
+| **Cider SDK** | MLX 推理加速 · W8A8 / W4A8 | [Mininglamp-AI/cider](https://github.com/Mininglamp-AI/cider) |
+| **Mano-AFK** | 自主应用构建器 · PRD→Code→Deploy→Test→Fix | [Mininglamp-AI/mano-afk](https://github.com/Mininglamp-AI/mano-afk) |
+| **Homebrew Tap** | `brew tap Mininglamp-AI/tap` | [Mininglamp-AI/homebrew-tap](https://github.com/Mininglamp-AI/homebrew-tap) |
+| **ClawHub · mano-cua** | Agent Skill 一键安装 | [clawhub.ai/hanningwang/mano-cua](https://clawhub.ai/hanningwang/mano-cua) |
 
 ---
 

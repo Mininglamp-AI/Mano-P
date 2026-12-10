@@ -4,6 +4,23 @@
 
 ---
 
+## [Unreleased] — 社区贡献
+
+### Added
+- 📚 **docs/ 文档套件**：新增 `docs/quick-start.md`（5 分钟快速上手）、`docs/architecture.md`（生态架构）、`docs/training-methodology.md`（Mano-Action 训练方法论）
+- 🤝 **CONTRIBUTING.md**：贡献指南——子项目路由、Commit 规范、PR 工作流、学术合作说明
+- 🛡️ **CODE_OF_CONDUCT.md**：基于 Contributor Covenant v2.1 的社区行为准则
+- 🔐 **SECURITY.md**：安全漏洞披露流程、HackerOne / PGP 加密、定级 SLA
+- 🐛 **Issue Template**：bug_report.md + feature_request.md，引导高质量问题报告
+- 📋 **PR Template**：提交清单、测试勾选、关联 Issue 模板
+- 🔣 **.gitattributes**：统一 LF 行尾、二进制文件标记、PNG 图片 diff 支持
+
+### Changed
+- 🔧 **README.md**（英文）：顶部导航补 Quick Start / Architecture / Training / Changelog；Key Highlights 后插入快速上手三路径表格；Approach 章节把 "Release Soon" 占位替换成完整三阶段训练流程图 + 深入文档链接；Contact 补 Discussions + 6 个子项目索引；FAQ 从 5 条扩到 11 条
+- 🔧 **README_CN.md**（中文）：同步顶部导航、快速上手表、Approach 训练流程图、Contact 子项目索引
+
+---
+
 ## [2.0] - 2025-12
 
 ### Added

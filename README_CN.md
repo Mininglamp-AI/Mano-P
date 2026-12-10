@@ -20,7 +20,7 @@
 
 中文 | <a href="README.md">English</a>
 
-**[📖 项目概述](#-项目概述) | [🎯 核心亮点](#-核心亮点) | [🎬 应用场景](#-应用场景展示) | [📊 基准测试](#-基准测试性能) | [🔧 Skills](#-skills) | [🤖 模型](#-模型) | [⚡ 推理加速 SDK](#-推理加速-sdk) | [⚗️ 方法](#-方法) | [🌟 技术优势](#-技术优势) | [🔗 应用](#-应用) | [📄 论文引用](#-技术论文与引用) | [❓ FAQ](#-常见问题)**
+**[⚡ 快速上手](docs/quick-start.md) | [📖 项目概述](#-项目概述) | [🎯 核心亮点](#-核心亮点) | [🎬 应用场景](#-应用场景展示) | [📊 基准测试](#-基准测试性能) | [🔧 Skills](#-skills) | [🤖 模型](#-模型) | [⚡ 推理加速 SDK](#-推理加速-sdk) | [📐 架构设计](docs/architecture.md) | [⚗️ 方法](docs/training-methodology.md) | [🌟 技术优势](#-技术优势) | [🔗 应用](#-应用) | [📄 论文引用](#-技术论文与引用) | [❓ FAQ](#-常见问题) | [🗺️ 变更日志](CHANGELOG.md)**
 
 </div>
 
@@ -66,6 +66,22 @@ Mano-P 基于完整的 Mano 项目技术体系（详见 [Mano Technical Report](
 - **长任务自主执行**：支持**复杂业务流程**的端到端自动化，无需联网
 - **端侧 INT8 加速**：配套 [Cider](#-推理加速-sdk) SDK 补齐了 MLX 原生缺失的 W8A8 / W4A8 激活量化原语，在 Apple M5 Pro 上相对 MLX 原生 W4A16 实现 **1.4x–2.2x 的 prefill 加速**——兼容任意 MLX 模型，并非 Mano-P 专属
 - **自主软件构建**：[Mano-AFK](#-应用) 以 Mano-P 为本地视觉模型驱动真实浏览器 E2E 测试，打通 PRD → 代码 → 部署 → 测试 → 修复的完整闭环，从一句自然语言描述到可运行、已测试的应用，全程零人工介入
+
+---
+
+## 🚀 快速上手
+
+5 分钟内跑通第一个 GUI 自动化任务？三条路径任选：
+
+| 目标 | 命令 / 方式 |
+| --- | --- |
+| 给 AI Agent 加 GUI 能力 | `clawhub install mano-cua` → 在 Claude Code 里直接说"打开微信..." |
+| 命令行手动执行任务 | `brew tap Mininglamp-AI/tap && brew install mano-cua` → `mano-cua run "打开备忘录写 hello world"` |
+| Mac 本地跑小模型（完全离线） | 加 `--local` 标志 → `mano-cua install-sdk && mano-cua install-model` |
+
+👉 **完整指南见 [docs/quick-start.md](docs/quick-start.md)**（目前为英文版）
+
+想要深入理解架构和训练方法论？👉 **[docs/architecture.md](docs/architecture.md)** · **[docs/training-methodology.md](docs/training-methodology.md)**（目前为英文版）
 
 ---
 
@@ -1440,13 +1456,28 @@ _Qwen3-VL-4B_
 
 ## ⚗️ 方法
 
-> 如果您是研究人员或希望基于自己的数据训练定制化 GUI Agent 模型，我们计划开源完整的 Mano-Action 训练方法和相关工具。
+> 👉 **完整训练方法论见 [docs/training-methodology.md](docs/training-methodology.md)**（目前为英文版），下面是简要概览。
 >
-> **即将开源**
+> 如果你是研究者或希望基于自有数据训练定制化 GUI Agent 模型，请仔细阅读该文档——我们即将完整开源 Mano-Action 的训练框架、GSPruning 剪枝实现和闭环数据流通系统。
 
 ### Mano-Action 训练方法
 
 Mano-Action 是一套专为 GUI Grounding 设计的双向自增强训练框架。不同于传统的单向预测方法，Mano-Action 通过 Text↔Action 循环一致性学习，让模型同时掌握"从描述定位元素"和"描述给定元素"两个方向的能力，从而实现更鲁棒的界面理解。
+
+#### 三阶段渐进训练概览
+
+```
+第一阶段：SFT（监督微调）
+  └─ GUI Grounding 数据 + BUA/CUA 轨迹 → 学会正确模仿
+      │
+      ▼
+第二阶段：Offline RL（离线强化学习）
+  └─ Mano-Action 双向 Reward Model → 学会多步决策
+      │
+      ▼
+第三阶段：Online RL（在线强化学习）
+  └─ 真实 GUI 环境 + Think-Act-Verify 循环 → 学会自主规划和持续进化
+```
 
 #### 核心特性
 
@@ -1455,12 +1486,14 @@ Mano-Action 是一套专为 GUI Grounding 设计的双向自增强训练框架�
 - **闭环数据生成**：自动生成高质量训练数据，持续提升模型能力
 - **端侧优化适配**：包含量化、剪枝等端侧部署优化技术
 
-#### 适用场景
+#### 深入阅读
 
-- 🎓 **学术研究**：探索 GUI 理解和多模态交互新方法
-- 🏢 **企业定制**：基于企业内部系统训练专用模型
-- 🌐 **领域适配**：针对特定领域（医疗、金融等）微调模型
-- 🔬 **算法创新**：在 Mano-Action 基础上开发新的训练技术
+| 资源 | 链接 |
+| --- | --- |
+| Mano-Action 完整训练方法论 | [docs/training-methodology.md](docs/training-methodology.md) |
+| 三阶段 Benchmark 对比数据 | README 「📊 基准测试 → Video-SME-2」章节 |
+| Mano 技术报告（arXiv） | [arXiv:2509.17336](https://arxiv.org/abs/2509.17336) |
+| 学术合作联系 | **model@mininglamp.com** |
 
 ---
 
@@ -1692,12 +1725,22 @@ brew tap Mininglamp-AI/tap && brew install mano-cua
 
 ## 📮 联系方式
 
-<!-- 联系信息待补充 -->
-
 - 📧 邮箱: model@mininglamp.com
 - 🏠 官网: [https://github.com/Mininglamp-AI/Mano-P](https://github.com/Mininglamp-AI/Mano-P)
-- 💬 社区: （待补充）
+- 💬 讨论区: [GitHub Discussions](https://github.com/Mininglamp-AI/Mano-P/discussions) — 提问、分享案例、交流经验
 - 🐛 GitHub Issues: [https://github.com/Mininglamp-AI/Mano-P/issues](https://github.com/Mininglamp-AI/Mano-P/issues)
+- 🔗 Mininglamp 团队: [github.com/Mininglamp-AI](https://github.com/Mininglamp-AI)
+
+### 子项目导航
+
+| 项目 | 说明 | 链接 |
+| --- | --- | --- |
+| **Mano-P**（本仓库） | 旗舰仓库 · 文档与发布信息 | [Mininglamp-AI/Mano-P](https://github.com/Mininglamp-AI/Mano-P) |
+| **Mano-Skill / Mano-CUA** | 客户端 · CLI 工具 + ClawHub Skill | [Mininglamp-AI/mano-skill](https://github.com/Mininglamp-AI/mano-skill) |
+| **Cider SDK** | MLX 推理加速 · W8A8 / W4A8 | [Mininglamp-AI/cider](https://github.com/Mininglamp-AI/cider) |
+| **Mano-AFK** | 自主应用构建器 · PRD→Code→Deploy→Test→Fix | [Mininglamp-AI/mano-afk](https://github.com/Mininglamp-AI/mano-afk) |
+| **Homebrew Tap** | `brew tap Mininglamp-AI/tap` | [Mininglamp-AI/homebrew-tap](https://github.com/Mininglamp-AI/homebrew-tap) |
+| **ClawHub · mano-cua** | Agent Skill 一键安装 | [clawhub.ai/hanningwang/mano-cua](https://clawhub.ai/hanningwang/mano-cua) |
 
 ---
 

@@ -1,0 +1,32 @@
+# 防止 Git 错误合并的基础配置
+# 参考：https://help.github.com/articles/configuring-git-attributes/
+
+# 默认行尾统一（macOS/Linux 用 LF）
+* text=auto eol=lf
+
+# 明确的二进制文件（Git 不要尝试 diff 合并）
+*.png          binary
+*.jpg          binary
+*.jpeg         binary
+*.gif          binary
+*.ico          binary
+*.webp         binary
+*.pdf          binary
+
+# Markdown 文档
+*.md           text eol=lf
+
+# Shell 脚本保留可执行权限
+*.sh           text eol=lf
+
+# 保持 README.md / README_CN.md 的换行一致
+README.md      text eol=lf
+README_CN.md   text eol=lf
+CHANGELOG.md   text eol=lf
+CONTRIBUTING.md text eol=lf
+CODE_OF_CONDUCT.md text eol=lf
+SECURITY.md    text eol=lf
+LICENSE        text eol=lf
+
+# 让 GitHub 正确渲染大文件 diff
+pics/**/*.png  diff=image

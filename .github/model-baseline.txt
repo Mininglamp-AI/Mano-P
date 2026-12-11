@@ -1,0 +1,26 @@
+# Model Monitor baseline
+# Generated: 2026-12-11
+# Hash of known Mano-CUA series models. New ones trigger auto-issue.
+# Format: <model_id> | <created_at> | <notes>
+
+Mininglamp-2718/Mano-P | 2026-04-26 | v1 deprecated, replaced by 2.0
+Mininglamp-2718/Mano-CUA-2.0-4B | 2026-06-01 | full-precision 4B, requires ~10GB VRAM
+Mininglamp-2718/Mano-CUA-2.0-4B-MLX-8bit | 2026-06-01 | MLX W8A8, our model, still ~5.1GB → OOM on M1 8GB
+
+# Known NON-Mano-CUA models from Mininglamp (we ignore these)
+Mininglamp-2718/fsmn-vad-mlx | 2026-05-26 | VAD, not GUI agent
+Mininglamp-2718/OctoASR-0.8B-Instruct-1.0-MLX-8bit | 2026-06-02 | ASR
+Mininglamp-2718/OctoASR-1.7B-Instruct-1.0-MLX-8bit | 2026-06-22 | ASR
+Mininglamp-2718/OctoMention-2B-Instruct-1.0-MLX-8bit | 2026-08-06 | RAG mention, not GUI agent
+Mininglamp-2718/OctoMention-2B-Instruct-1.1-MLX-8bit | 2026-08-27 | RAG mention
+Mininglamp-2718/OctoMention-2B-Instruct-1.2-MLX-8bit | 2026-09-09 | RAG mention
+Mininglamp-2718/OctoASR-1.7B-Instruct-1.0 | 2026-09-29 | ASR fp16
+Mininglamp-2718/OctoMention-2B-Instruct-1.0 | 2026-10-26 | RAG mention
+Mininglamp-2718/OctoMention-2B-Instruct-1.2 | 2026-10-26 | RAG mention
+Mininglamp-2718/OctoMention-2B-Instruct-1.2-8bit | 2026-11-20 | RAG mention
+Mininglamp-2718/OctoASR-1.7B-Instruct-1.0-8bit | 2026-11-20 | ASR int8
+
+# Alert triggers: ANY new model under Mininglamp-2718 that:
+#   - name contains "Mano-CUA" AND size <= 4B
+#   - OR name contains "Mano" AND is tagged with vla/cua/gui-agent
+#   - OR GitHub Mano-P repo has a NEW release tag
